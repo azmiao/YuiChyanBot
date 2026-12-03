@@ -158,16 +158,23 @@ jobs:
             docker logs "$container"
             exit 1
           fi
+          docker exec "$container" /app/.venv/bin/python -m playwright screenshot --browser chromium \
+            http://127.0.0.1:2333/help /tmp/yuichyan-help.png
 
       - name: Save image
+        shell: bash
         env:
           IMAGE: ${{ steps.meta.outputs.tags }}
-        run: docker save --output "$RUNNER_TEMP/YuiChyanBot-Image.tar" "$IMAGE"
+        run: |
+          archive="$RUNNER_TEMP/YuiChyanBot-Image.tar.gz"
+          docker image inspect --format 'Image size: {{.Size}} bytes' "$IMAGE"
+          docker save "$IMAGE" | gzip -1 > "$archive"
+          echo "Compressed archive size: $(stat -c %s "$archive") bytes"
 
       - name: Upload image archive
         uses: actions/upload-artifact@v4
         with:
           name: YuiChyanBot-Image
-          path: ${{ runner.temp }}/YuiChyanBot-Image.tar
+          path: ${{ runner.temp }}/YuiChyanBot-Image.tar.gz
           if-no-files-found: error
           compression-level: 0

@@ -32,7 +32,7 @@
 
 | 触发 | 结果 |
 |:-----|:-----|
-| 推送分支或手动运行 Build | 在 [Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载 Windows 绿色 ZIP、Linux x86-64 TAR.GZ 和可用 `docker load -i YuiChyanBot-Image.tar` 导入的镜像归档；不推送 GHCR。 |
+| 推送分支或手动运行 Build | 在 [Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载 Windows 绿色 ZIP、Linux x86-64 TAR.GZ 和可用 `docker load -i YuiChyanBot-Image.tar.gz` 导入的镜像归档；不推送 GHCR。 |
 | 推送 `vX.Y.Z` 标签 | 标签须与 `pyproject.toml` 版本一致。构建通过后，在 [Releases](https://github.com/azmiao/YuiChyanBot/releases) 发布两个安装包，并推送 `ghcr.io/azmiao/yuichyanbot:vX.Y.Z`。 |
 
 ## 第三方插件

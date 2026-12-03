@@ -157,7 +157,7 @@ jobs:
           RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker load --input image/YuiChyanBot-Image.tar
+          docker load --input image/YuiChyanBot-Image.tar.gz
           docker tag "$image:sha-$GITHUB_SHA" "$image:$RELEASE_TAG"
           docker push "$image:$RELEASE_TAG"
 

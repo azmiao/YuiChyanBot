@@ -28,7 +28,9 @@ docker run --rm --name yuichyanbot -p 127.0.0.1:2333:2333 \
   ghcr.io/azmiao/yuichyanbot:vX.Y.Z
 ```
 
-镜像面向 Linux x86-64，自带 Chromium。首次生成配置后停止容器，修改 `data/config/base_config.json5` 再启动。容器内 `HOST` 保持 `0.0.0.0`，由上面的端口映射限制为本机访问。如果 OneBot 进程不能读取容器内的图片路径，给 `xqa_config.json5` 设置 `"IS_BASE64": true` 后再录入图片回答。
+镜像面向 Linux x86-64，自带生成帮助图片所需的无头 Chromium，不含完整 Chromium 或核心功能未使用的 OpenCV。如果第三方插件需要完整浏览器或 OpenCV，请基于该镜像另行安装；Windows 和 Linux 安装包的依赖不变。
+
+首次生成配置后停止容器，修改 `data/config/base_config.json5` 再启动。容器内 `HOST` 保持 `0.0.0.0`，由上面的端口映射限制为本机访问。如果 OneBot 进程不能读取容器内的图片路径，给 `xqa_config.json5` 设置 `"IS_BASE64": true` 后再录入图片回答。
 
 ## 方式四：源码安装
 
