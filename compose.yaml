@@ -1,0 +1,16 @@
+name: yuichyanbot
+
+services:
+  yuichyanbot:
+    image: "${YUICHYAN_IMAGE:-yuichyanbot:local}"
+    build: .
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - target: 2333
+        published: "${YUICHYAN_HOST_PORT:-2333}"
+        host_ip: "${YUICHYAN_BIND_IP:-127.0.0.1}"
+    volumes:
+      - ./data/config:/data/config
+      - ./data/res:/app/yuiChyan/res
+      - ./data/plugins:/app/yuiChyan/plugins

@@ -1,5 +1,7 @@
 .git
 .github
+.env
+data
 .venv
 .venv-portable
 dist

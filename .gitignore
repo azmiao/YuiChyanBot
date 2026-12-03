@@ -13,6 +13,10 @@ __pycache__/
 yuiChyan/res/
 yuiChyan/plugins/
 
+# Compose 本地数据
+/.env
+/data/
+
 # 虚拟环境
 .venv
 .venv-portable

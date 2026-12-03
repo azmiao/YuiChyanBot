@@ -22,7 +22,10 @@
 
 ## Docker 更新
 
-停止旧容器，备份映射出来的 `data/config`、`data/res` 和已挂载的 `data/plugins`。按 [安装说明](installation.md#方式三docker) 使用新标签启动，保留原来的目录映射。使用了 [插件派生镜像](plugins.md#docker) 时，先基于新标签重新构建。
+运行 `docker compose stop`，备份 `data/config`、`data/res` 和 `data/plugins`，在原部署目录中按原安装方式更新：
+
+- 源码构建：更新源码后执行 `docker compose up -d --build`。
+- 预构建镜像：拉取或导入新镜像，修改 `.env` 中的 `YUICHYAN_IMAGE`，执行 `docker compose up -d --no-build`。用的是 [插件派生镜像](plugins.md#docker) 时，先用新版基础镜像重建它再启动。
 
 ## 源码更新
 

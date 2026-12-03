@@ -18,23 +18,42 @@
 
 需要额外功能时，参见 [Linux 插件安装](plugins.md#linux-安装包)。
 
-## 方式三：Docker
+## 方式三：Docker Compose
 
-从 Releases 选一个正式版本，把下面的 `vX.Y.Z` 换成该标签：
+安装 Docker 和 Compose v2 后，在项目目录执行。默认从源码构建，不需要已有 GHCR 镜像：
 
 ```bash
-mkdir -p data/config data/res
-docker run --rm --name yuichyanbot -p 127.0.0.1:2333:2333 \
-  -v "$PWD/data/config:/data/config" \
-  -v "$PWD/data/res:/app/yuiChyan/res" \
-  ghcr.io/azmiao/yuichyanbot:vX.Y.Z
+docker compose up -d --build
 ```
 
-镜像面向 Linux x86-64，自带生成帮助图片所需的无头 Chromium，不含完整 Chromium 或核心功能未使用的 OpenCV。如果第三方插件需要完整浏览器或 OpenCV，请基于该镜像另行安装；Windows 和 Linux 安装包的依赖不变。
+首次启动生成 `data/config/` 下的配置后，用 `docker compose stop` 停止容器，修改配置，再用 `docker compose up -d` 启动。运行日志可用 `docker compose logs -f yuichyanbot` 查看。
 
-首次生成配置后停止容器，修改 `data/config/base_config.json5` 再启动。容器内 `HOST` 保持 `0.0.0.0`，由上面的端口映射限制为本机访问。如果 OneBot 进程不能读取容器内的图片路径，给 `xqa_config.json5` 设置 `"IS_BASE64": true` 后再录入图片回答。
+Compose 会把配置、数据和插件分别保存在 `data/config/`、`data/res/` 和 `data/plugins/`；已有 `docker run` 部署可先停止旧容器，把 Compose 放在同一部署目录下沿用这些目录。插件安装见 [Docker 插件安装](plugins.md#docker)。
 
-第三方插件可以挂载使用；有额外依赖时参见 [Docker 插件安装](plugins.md#docker)。
+Bot 在容器内监听 `0.0.0.0:2333`，宿主机默认只开放 `127.0.0.1:2333`。如端口冲突，在 `compose.yaml` 同目录的 `.env` 中设置 `YUICHYAN_HOST_PORT=其他端口`；确需从别的机器访问时，可设置 `YUICHYAN_BIND_IP` 为指定的宿主机地址，先配置管理员密码、连接密钥和防火墙。容器内端口仍保持 `2333`。
+
+### 使用预构建镜像
+
+先用 `docker pull` 拉取已发布的 `ghcr.io/azmiao/yuichyanbot:vX.Y.Z`，或用 `docker load -i YuiChyanBot-Image.tar.gz` 导入 Actions 镜像。把实际镜像名和标签写入同目录 `.env` 的 `YUICHYAN_IMAGE`，再执行：
+
+```bash
+docker compose up -d --no-build
+```
+
+镜像不在本机时，Compose 不会替你拉取。官方镜像面向 Linux x86-64，自带生成帮助图片所需的无头 Chromium，不含完整 Chromium 或 OpenCV。
+
+### 与其他容器共用 `normal-net`
+
+默认无需额外创建网络。如果 NapCat 等 OneBot 实现已经在外部 `normal-net` 上，可以在同目录创建 `compose.override.yaml`：
+
+```yaml
+networks:
+  default:
+    external: true
+    name: normal-net
+```
+
+`normal-net` 必须已存在；让 OneBot 连接 `ws://yuichyanbot:2333/ws/`，不要填容器自己的 `127.0.0.1`。共享网络上的其他容器也能访问 Bot，请先修改默认密码并设置连接密钥。如果 OneBot 不能读取 Bot 容器的图片路径，可在 `xqa_config.json5` 中将 `IS_BASE64` 设置为 `true` 后再录入图片回答。
 
 ## 方式四：源码安装
 
@@ -98,7 +117,7 @@ uv run runYuiChyan.py
 ws://127.0.0.1:2333/ws/
 ```
 
-端口要与 `PORT` 一致。如果设置了 `ACCESS_TOKEN`，两边也要一致。以上地址仅适用于同机连接；不要为了连接方便直接把后台暴露到公网。
+端口要与 `PORT` 一致（Compose 宿主机访问使用 `YUICHYAN_HOST_PORT`；同一 Docker 网络内使用 `2333`）。如果设置了 `ACCESS_TOKEN`，两边也要一致。上面的 `127.0.0.1` 地址只适用于进程直接访问本机；OneBot 在容器中时，按 [共用网络](#与其他容器共用-normal-net) 配置，不要为了连接方便直接把后台暴露到公网。
 
 ## 确认可以使用
 

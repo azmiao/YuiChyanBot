@@ -12,7 +12,7 @@
 
 ## 开始使用
 
-第一次使用，先看 [安装说明](docs/guide/installation.md)。可以下载 Windows 绿色包或 Linux 包，也可以使用 Docker 镜像或从源码安装。
+第一次使用，先看 [安装说明](docs/guide/installation.md)。可以下载 Windows 绿色包或 Linux 包，也可以从源码安装。在项目目录运行 `docker compose up -d --build` 可一键部署，配置、数据和插件保存在 `data/` 下。
 
 | 文档 | 内容 |
 |:-----|:-----|
