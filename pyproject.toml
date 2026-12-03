@@ -31,11 +31,8 @@ dependencies = [
     "matplotlib>=3.11.1",
     "plottable>=0.1.5",
     "playwright>=1.62.0",
-    "GitPython>=3.1.45",
     "lxml>=6.1.1",
     "python-dateutil>=2.9.0.post0",
-    "msgpack>=1.2.1",
-    "pycryptodome>=3.23.0",
     "feedparser>=6.0.14",
 ]
 
