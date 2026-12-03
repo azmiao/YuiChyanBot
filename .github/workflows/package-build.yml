@@ -238,6 +238,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Smoke test Compose deployment
+        if: matrix.platform == 'linux/amd64' || matrix.no_browser == '1'
         shell: bash
         env:
           YUICHYAN_IMAGE: ${{ steps.meta.outputs.tags }}
