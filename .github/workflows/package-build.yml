@@ -168,8 +168,13 @@ jobs:
           fi
           test -s data/config/base_config.json5
           test -d data/res/db
-          docker compose exec -T yuichyanbot /app/.venv/bin/python -m playwright screenshot --browser chromium \
-            http://127.0.0.1:2333/help /tmp/yuichyan-help.png
+
+      - name: Smoke test help image rendering
+        env:
+          IMAGE: ${{ steps.meta.outputs.tags }}
+        run: |
+          docker run --rm --interactive --network none "$IMAGE" \
+            /app/.venv/bin/python - < tests/smoke_container_help.py
 
       - name: Save image
         shell: bash
