@@ -8,7 +8,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     YUICHYAN_CONFIG_DIR=/data/config
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 tzdata \
+    && apt-get install -y --no-install-recommends libatomic1 libgl1 libglib2.0-0 tzdata \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir uv
 
