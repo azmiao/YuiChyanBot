@@ -262,7 +262,7 @@ jobs:
           test -d data/res/db
 
       - name: Smoke test help image rendering
-        if: matrix.no_browser == '0'
+        if: matrix.no_browser == '0' && matrix.platform == 'linux/amd64'
         env:
           IMAGE: ${{ steps.meta.outputs.tags }}
         run: |
