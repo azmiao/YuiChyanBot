@@ -1,5 +1,44 @@
 # 更新日志
 
+## 1.0.5 (2026-12-03)
+
+### ✨ 新功能
+
+- 支持无浏览器版 @azmiao
+
+### 🐛 Bug 修复
+
+- 调整 ARM64 镜像 smoke 检查 @azmiao
+- 调整 ARM64 浏览器 smoke 检查 @azmiao
+- 修复 ARM 构建兼容性 @azmiao
+- 修复 ARM64 构建检查 @azmiao
+
+### 🚀 性能优化
+
+- 精简无头 Chromium 系统依赖 @azmiao
+
+### 🧩 依赖变更
+
+- 清理未使用依赖 @azmiao
+- *(deps)* bump lxml from 6.2.0 to 6.2.1 (#153) @dependabot[bot]
+
+### 🧪 测试
+
+- 测试容器帮助图与中英文字体 @azmiao
+
+### ⚙️ 持续集成
+
+- 统一多架构产物命名 @azmiao
+- 构建多架构发布包 @azmiao
+
+### 🧹 日常维护
+
+- 更新 CHANGELOG @github-actions[bot]
+
+### 其他变更
+
+- 发布 v1.0.5 @azmiao
+
 ## 1.0.4 (2026-12-03)
 
 ### ✨ 新功能
