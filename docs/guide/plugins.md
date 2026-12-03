@@ -71,7 +71,7 @@ docker build -f Dockerfile.plugins \
 把 `vX.Y.Z` 换成目标版本；用 Actions 镜像时填 `docker load` 显示的镜像名和标签。然后在 `.env` 中设置 `YUICHYAN_IMAGE=yuichyanbot-with-plugins`，执行 `docker compose up -d --no-build`。升级官方镜像时重新构建派生镜像；无需变更挂载。
 
 - 插件只需 `cv2` 且不依赖 OpenCV GUI 时，可选 `opencv-python-headless`；不要同时安装两个提供 `cv2` 的 OpenCV 包。
-- 插件明确需要完整 Chromium 时，在派生镜像中运行 `/app/.venv/bin/python -m playwright install --with-deps chromium`；默认无头渲染仍可使用官方镜像所带的浏览器。
+- 官方镜像仅安装无头 Chromium 所需系统库，不带 Xvfb。插件需要完整 Chromium 或 Xvfb 时，在派生镜像构建过程中运行 `/app/.venv/bin/python -m playwright install --with-deps chromium`。
 - 插件向另一个容器中的 OneBot 发送本地文件时，让两边挂载到相同路径，或按插件说明改用 Base64。
 - 依赖 Windows 专用模块或二进制的插件，不能单靠安装 Python 依赖在 Linux/Docker 上运行。
 
