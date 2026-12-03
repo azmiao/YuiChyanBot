@@ -22,26 +22,26 @@ jobs:
             runner: windows-2025
             python_arch: x64
             python_package: python
-            suffix: ''
-            artifact: YuiChyanBot-Portable
+            package: YuiChyanBot-Windows-x64
+            artifact: YuiChyanBot-Windows-x64
           - label: browser arm64 (x64 compatibility)
             runner: windows-11-arm
             python_arch: x64
             python_package: python
-            suffix: '-Arm64'
-            artifact: YuiChyanBot-Portable-Arm64
+            package: YuiChyanBot-Windows-arm64
+            artifact: YuiChyanBot-Windows-arm64
           - label: no-browser x64
             runner: windows-2025
             python_arch: x64
             python_package: python
-            suffix: '-NoBrowser'
-            artifact: YuiChyanBot-Portable-NoBrowser
+            package: YuiChyanBot-Windows-x64-no-browser
+            artifact: YuiChyanBot-Windows-x64-no-browser
           - label: no-browser arm64 (x64 compatibility)
             runner: windows-11-arm
             python_arch: x64
             python_package: python
-            suffix: '-NoBrowser-Arm64'
-            artifact: YuiChyanBot-Portable-NoBrowser-Arm64
+            package: YuiChyanBot-Windows-arm64-no-browser
+            artifact: YuiChyanBot-Windows-arm64-no-browser
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -70,7 +70,7 @@ jobs:
       - name: Assemble and archive package
         shell: pwsh
         run: |
-          $packageRoot = Join-Path $PWD "dist/YuiChyanBot${{ matrix.suffix }}"
+          $packageRoot = Join-Path $PWD "dist/${{ matrix.package }}"
           $pythonRoot = Join-Path $packageRoot 'python'
           $wheelsRoot = Join-Path $packageRoot 'wheels'
           New-Item -ItemType Directory -Path $pythonRoot, $wheelsRoot -Force | Out-Null
@@ -80,13 +80,13 @@ jobs:
           Copy-Item -LiteralPath 'runYuiChyan.py', '启动YuiChyan.bat', '启动YuiChyan-无浏览器.bat', 'portable-requirements.txt', 'LICENSE', 'README.md' -Destination $packageRoot -Force
           Rename-Item (Join-Path $packageRoot 'portable-requirements.txt') 'requirements-portable.txt'
           Set-Content -LiteralPath (Join-Path $packageRoot 'portable-build-id.txt') -Value $env:GITHUB_SHA -Encoding ascii
-          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath "dist/YuiChyanBot-Portable${{ matrix.suffix }}.zip"
+          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath "dist/${{ matrix.package }}.zip"
 
       - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: "dist/YuiChyanBot-Portable${{ matrix.suffix }}.zip"
+          path: "dist/${{ matrix.package }}.zip"
           if-no-files-found: error
 
   linux:
@@ -98,26 +98,26 @@ jobs:
           - label: browser x64
             runner: ubuntu-24.04
             arch: x64
-            suffix: ''
-            artifact: YuiChyanBot-Linux
+            package: YuiChyanBot-Linux-x64
+            artifact: YuiChyanBot-Linux-x64
             no_browser: '0'
           - label: browser arm64
             runner: ubuntu-24.04-arm
             arch: arm64
-            suffix: '-Arm64'
-            artifact: YuiChyanBot-Linux-Arm64
+            package: YuiChyanBot-Linux-arm64
+            artifact: YuiChyanBot-Linux-arm64
             no_browser: '0'
           - label: no-browser x64
             runner: ubuntu-24.04
             arch: x64
-            suffix: '-NoBrowser'
-            artifact: YuiChyanBot-Linux-NoBrowser
+            package: YuiChyanBot-Linux-x64-no-browser
+            artifact: YuiChyanBot-Linux-x64-no-browser
             no_browser: '1'
           - label: no-browser arm64
             runner: ubuntu-24.04-arm
             arch: arm64
-            suffix: '-NoBrowser-Arm64'
-            artifact: YuiChyanBot-Linux-NoBrowser-Arm64
+            package: YuiChyanBot-Linux-arm64-no-browser
+            artifact: YuiChyanBot-Linux-arm64-no-browser
             no_browser: '1'
     steps:
       - name: Checkout source
@@ -144,22 +144,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          package_root="dist/YuiChyanBot-Linux${{ matrix.suffix }}"
+          package_root="dist/${{ matrix.package }}"
           mkdir -p "$package_root/wheels"
           cp -a yuiChyan runYuiChyan.py 启动YuiChyan.sh 启动YuiChyan-无浏览器.sh LICENSE README.md "$package_root/"
           cp portable-build/wheels/*.whl "$package_root/wheels/"
           cp portable-requirements.txt "$package_root/requirements-portable.txt"
           printf '%s\n' "$GITHUB_SHA" > "$package_root/portable-build-id.txt"
           chmod +x "$package_root/启动YuiChyan.sh" "$package_root/启动YuiChyan-无浏览器.sh"
-          tar -C dist -czf "dist/YuiChyanBot-Linux${{ matrix.suffix }}.tar.gz" "YuiChyanBot-Linux${{ matrix.suffix }}"
+          tar -C dist -czf "dist/${{ matrix.package }}.tar.gz" "${{ matrix.package }}"
 
       - name: Smoke test Linux package
         shell: bash
         run: |
-          tar -xzf "dist/YuiChyanBot-Linux${{ matrix.suffix }}.tar.gz" -C "$RUNNER_TEMP"
+          tar -xzf "dist/${{ matrix.package }}.tar.gz" -C "$RUNNER_TEMP"
           launcher="启动YuiChyan.sh"
           if [[ "${{ matrix.no_browser }}" == "1" ]]; then launcher="启动YuiChyan-无浏览器.sh"; fi
-          PYTHON=python "$RUNNER_TEMP/YuiChyanBot-Linux${{ matrix.suffix }}/$launcher" > "$RUNNER_TEMP/linux-bot.log" 2>&1 &
+          PYTHON=python "$RUNNER_TEMP/${{ matrix.package }}/$launcher" > "$RUNNER_TEMP/linux-bot.log" 2>&1 &
           bot_pid=$!
           trap 'kill "$bot_pid" 2>/dev/null || true' EXIT
           if ! curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors --max-time 5 \
@@ -172,7 +172,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: "dist/YuiChyanBot-Linux${{ matrix.suffix }}.tar.gz"
+          path: "dist/${{ matrix.package }}.tar.gz"
           if-no-files-found: error
 
   image:
@@ -183,27 +183,27 @@ jobs:
         include:
           - label: browser x64
             platform: linux/amd64
-            tag_suffix: ''
-            artifact: YuiChyanBot-Image
-            archive: YuiChyanBot-Image.tar.gz
+            tag_suffix: '-x64'
+            artifact: YuiChyanBot-Docker-x64
+            archive: YuiChyanBot-Docker-x64.tar.gz
             no_browser: '0'
           - label: browser arm64
             platform: linux/arm64
             tag_suffix: '-arm64'
-            artifact: YuiChyanBot-Image-Arm64
-            archive: YuiChyanBot-Image-Arm64.tar.gz
+            artifact: YuiChyanBot-Docker-arm64
+            archive: YuiChyanBot-Docker-arm64.tar.gz
             no_browser: '0'
           - label: no-browser x64
             platform: linux/amd64
-            tag_suffix: '-no-browser'
-            artifact: YuiChyanBot-Image-NoBrowser
-            archive: YuiChyanBot-Image-NoBrowser.tar.gz
+            tag_suffix: '-x64-no-browser'
+            artifact: YuiChyanBot-Docker-x64-no-browser
+            archive: YuiChyanBot-Docker-x64-no-browser.tar.gz
             no_browser: '1'
           - label: no-browser arm64
             platform: linux/arm64
             tag_suffix: '-arm64-no-browser'
-            artifact: YuiChyanBot-Image-Arm64-NoBrowser
-            archive: YuiChyanBot-Image-Arm64-NoBrowser.tar.gz
+            artifact: YuiChyanBot-Docker-arm64-no-browser
+            archive: YuiChyanBot-Docker-arm64-no-browser.tar.gz
             no_browser: '1'
     steps:
       - name: Checkout source
