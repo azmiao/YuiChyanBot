@@ -4,7 +4,7 @@
 
 ## 方式一：Windows 绿色包
 
-1. 到 [GitHub Releases](https://github.com/azmiao/YuiChyanBot/releases) 按设备架构下载 `YuiChyanBot-Portable-vX.Y.Z.zip`（Windows x64）或 `YuiChyanBot-Portable-Arm64-vX.Y.Z.zip`（Windows ARM64）。需要未发布版本时，可在 [GitHub Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载对应产物（需要登录 GitHub）。
+1. 到 [GitHub Releases](https://github.com/azmiao/YuiChyanBot/releases) 按设备架构下载 `YuiChyanBot-Portable-vX.Y.Z.zip`（Windows x64）或 `YuiChyanBot-Portable-Arm64-vX.Y.Z.zip`（Windows ARM64，使用 Windows x64 兼容层）。需要未发布版本时，可在 [GitHub Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载对应产物（需要登录 GitHub）。
 2. 解压绿色包后，双击 `启动YuiChyan.bat`。
 3. 等待首次初始化完成，再关闭机器人，按下面的说明修改配置。
 

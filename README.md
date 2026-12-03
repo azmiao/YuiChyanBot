@@ -32,7 +32,7 @@
 
 | 触发 | 结果 |
 |:-----|:-----|
-| 推送分支或手动运行 Build | 在 [Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载 Windows x64/ARM64、Linux x64/ARM64 的普通版和无浏览器版，以及 Docker x64/ARM64 镜像归档；不推送 GHCR。 |
+| 推送分支或手动运行 Build | 在 [Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载 Windows x64/ARM64（ARM64 使用 Windows x64 兼容层）、Linux x64/ARM64 的普通版和无浏览器版，以及 Docker x64/ARM64 镜像归档；不推送 GHCR。 |
 | 推送 `vX.Y.Z` 标签 | 标签须与 `pyproject.toml` 版本一致。构建通过后，在 [Releases](https://github.com/azmiao/YuiChyanBot/releases) 发布四类架构安装包，并推送普通版与无浏览器版的 x64/ARM64 GHCR 镜像。 |
 
 ## 第三方插件

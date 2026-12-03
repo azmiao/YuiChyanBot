@@ -24,10 +24,10 @@ jobs:
             python_package: python
             suffix: ''
             artifact: YuiChyanBot-Portable
-          - label: browser arm64
+          - label: browser arm64 (x64 compatibility)
             runner: windows-11-arm
-            python_arch: arm64
-            python_package: pythonarm64
+            python_arch: x64
+            python_package: python
             suffix: '-Arm64'
             artifact: YuiChyanBot-Portable-Arm64
           - label: no-browser x64
@@ -36,10 +36,10 @@ jobs:
             python_package: python
             suffix: '-NoBrowser'
             artifact: YuiChyanBot-Portable-NoBrowser
-          - label: no-browser arm64
+          - label: no-browser arm64 (x64 compatibility)
             runner: windows-11-arm
-            python_arch: arm64
-            python_package: pythonarm64
+            python_arch: x64
+            python_package: python
             suffix: '-NoBrowser-Arm64'
             artifact: YuiChyanBot-Portable-NoBrowser-Arm64
     steps:
@@ -208,6 +208,11 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
