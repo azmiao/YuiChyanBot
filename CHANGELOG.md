@@ -1,5 +1,75 @@
 # 更新日志
 
+## 1.0.4 (2026-12-03)
+
+### ✨ 新功能
+
+- 支持 Docker Compose 一键部署 @azmiao
+
+### 🐛 Bug 修复
+
+- 支持单入口插件并兼容旧版扫描 @azmiao
+- 补齐镜像中 Playwright 的运行库 @azmiao
+- 修复机器人入群后群列表刷新不及时 @azmiao
+
+### 🚀 性能优化
+
+- 精简 Docker 镜像与构建归档 @azmiao
+
+### 🧩 依赖变更
+
+- *(deps)* bump lxml from 6.1.3 to 6.2.0 (#152) @dependabot[bot]
+- *(deps)* bump httpx from 0.28.1 to 0.29.0 (#151) @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.5.0 to 4.6.0 (#150) @dependabot[bot]
+- *(deps)* bump opencv-python from 5.0.0.93 to 5.1.0.95 (#149) @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.4.0 to 4.5.0 (#148) @dependabot[bot]
+- *(deps)* bump playwright from 1.65.1 to 1.65.2 (#147) @dependabot[bot]
+- *(deps)* bump playwright from 1.65.0 to 1.65.1 (#146) @dependabot[bot]
+- *(deps)* bump playwright from 1.64.1 to 1.65.0 (#145) @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.3.0 to 4.4.0 (#144) @dependabot[bot]
+- *(deps)* bump pandas from 3.1.0 to 3.1.1 (#143) @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.2.0 to 4.3.0 (#142) @dependabot[bot]
+- *(deps)* bump python-dateutil from 3.0.0 to 4.0.0 (#141) @dependabot[bot]
+- *(deps)* bump websockets from 17.3 to 17.4 (#140) @dependabot[bot]
+- *(deps)* bump msgpack from 1.2.3 to 1.2.4 @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.1.0 to 4.2.0 @dependabot[bot]
+- *(deps)* bump pandas from 3.0.6 to 3.1.0 @dependabot[bot]
+- *(deps)* bump playwright from 1.64.0 to 1.64.1 @dependabot[bot]
+- *(deps)* bump python-dateutil from 2.9.0.post0 to 3.0.0 @dependabot[bot]
+- *(deps)* bump websockets from 17.2 to 17.3 @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.0.1 to 4.1.0 @dependabot[bot]
+- *(deps)* bump pycryptodome from 4.0.0 to 4.0.1 @dependabot[bot]
+- *(deps)* bump pillow from 12.3.0 to 13.0.0 @dependabot[bot]
+- *(deps)* bump playwright from 1.63.0 to 1.64.0 @dependabot[bot]
+- *(deps)* bump gitpython from 3.2.0 to 3.2.1 @dependabot[bot]
+- *(deps)* bump pycryptodome from 3.24.1 to 4.0.0 @dependabot[bot]
+- *(deps)* bump pycryptodome from 3.24.0 to 3.24.1 @dependabot[bot]
+- *(deps)* bump json5 from 0.16.0 to 0.17.3 @dependabot[bot]
+- *(deps)* bump json5 from 0.15.0 to 0.16.0 @dependabot[bot]
+- *(deps)* bump pycryptodome from 3.23.0 to 3.24.0 @dependabot[bot]
+- *(deps)* bump websockets from 17.1 to 17.2 @dependabot[bot]
+- *(deps)* bump gitpython from 3.1.62 to 3.2.0 @dependabot[bot]
+- *(deps)* bump msgpack from 1.2.2 to 1.2.3 @dependabot[bot]
+- *(deps)* bump pandas from 3.0.5 to 3.0.6 @dependabot[bot]
+- *(deps)* bump playwright from 1.62.0 to 1.63.0 @dependabot[bot]
+
+### 🧪 测试
+
+- 测试 Compose 部署和插件挂载 @azmiao
+- 测试新旧插件入口与加载异常 @azmiao
+
+### ⚙️ 持续集成
+
+- 自动构建 Windows、Linux 和容器产物 @azmiao
+
+### 🧹 日常维护
+
+- 更新 CHANGELOG @github-actions[bot]
+
+### 其他变更
+
+- 发布 v1.0.4 @azmiao
+
 ## 1.0.3 (2026-09-18)
 
 ### ✨ 新功能
