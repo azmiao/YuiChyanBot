@@ -7,7 +7,7 @@ from typing import List, LiteralString, Dict, Any, Optional
 import nonebot
 from aiocqhttp import Message, MessageSegment
 from jinja2 import FileSystemLoader
-from nonebot import NoneBot, load_plugins, CQHttpError
+from nonebot import NoneBot, load_plugin, load_plugins, CQHttpError
 
 import yuiChyan.config
 from yuiChyan.config import ENABLE_AUTH
@@ -241,6 +241,17 @@ def _load_core_plugins(config_logger):
         config_logger.info(f'> 核心插件 [{core_plugin}] 加载成功')
 
 
+def _has_legacy_plugin_modules(plugin_dir: str) -> bool:
+    with os.scandir(plugin_dir) as entries:
+        return any(
+            entry.name[0].isascii() and entry.name[0].isalnum() and (
+                entry.is_file() and entry.name.endswith('.py')
+                or entry.is_dir() and os.path.isfile(os.path.join(entry.path, '__init__.py'))
+            )
+            for entry in entries
+        )
+
+
 # 加载第三方插件
 def _load_external_plugins(config_logger):
     config_logger.info("=== 开始加载拓展插件 ===")
@@ -248,16 +259,29 @@ def _load_external_plugins(config_logger):
     if not os.path.exists(plugins_path):
         os.makedirs(plugins_path, exist_ok=True)
     for plugin_name in config.MODULES_ON:
-        load_plugins(str(os.path.join(plugins_path, plugin_name)),
-                     f'yuiChyan.plugins.{plugin_name}')
-        help_path = os.path.join(plugins_path, plugin_name, 'HELP.md')
+        plugin_dir = os.path.join(plugins_path, plugin_name)
+        module_path = f'yuiChyan.plugins.{plugin_name}'
+        try:
+            # 保留旧式子模块的加载顺序及 NoneBot 注册归属，不在旧式加载失败后重试包入口。
+            if os.path.isfile(os.path.join(plugin_dir, '__init__.py')) and not _has_legacy_plugin_modules(plugin_dir):
+                loaded_count = int(load_plugin(module_path) is not None)
+            else:
+                loaded_count = len(load_plugins(plugin_dir, module_path))
+        except OSError as exc:
+            config_logger.error(f'> 拓展插件 [{plugin_name}] 无法读取目录 {plugin_dir}：{exc}')
+            continue
+        if not loaded_count:
+            config_logger.error(f'> 拓展插件 [{plugin_name}] 未加载任何模块，请检查入口文件和上方错误')
+            continue
+
+        help_path = os.path.join(plugin_dir, 'HELP.md')
         if os.path.exists(help_path):
             help_ = {
                 'name': config.EXTRA_PLUGINS[plugin_name],
                 'path': help_path,
             }
             help_list.append(help_)
-        config_logger.info(f'> 拓展插件 [{plugin_name}] 加载成功')
+        config_logger.info(f'> 拓展插件 [{plugin_name}] 已导入 {loaded_count} 个模块')
 
 
 # 消息处理装饰器

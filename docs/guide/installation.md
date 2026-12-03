@@ -16,6 +16,8 @@
 2. 在解压后的目录运行 `./启动YuiChyan.sh`。Python 依赖从包内安装，首次初始化需联网下载 Chromium。
 3. 如果 Chromium 缺少系统库，在 Ubuntu/Debian 上运行 `.venv-portable/bin/python -m playwright install-deps chromium`，再重新启动。
 
+需要额外功能时，参见 [Linux 插件安装](plugins.md#linux-安装包)。
+
 ## 方式三：Docker
 
 从 Releases 选一个正式版本，把下面的 `vX.Y.Z` 换成该标签：
@@ -31,6 +33,8 @@ docker run --rm --name yuichyanbot -p 127.0.0.1:2333:2333 \
 镜像面向 Linux x86-64，自带生成帮助图片所需的无头 Chromium，不含完整 Chromium 或核心功能未使用的 OpenCV。如果第三方插件需要完整浏览器或 OpenCV，请基于该镜像另行安装；Windows 和 Linux 安装包的依赖不变。
 
 首次生成配置后停止容器，修改 `data/config/base_config.json5` 再启动。容器内 `HOST` 保持 `0.0.0.0`，由上面的端口映射限制为本机访问。如果 OneBot 进程不能读取容器内的图片路径，给 `xqa_config.json5` 设置 `"IS_BASE64": true` 后再录入图片回答。
+
+第三方插件可以挂载使用；有额外依赖时参见 [Docker 插件安装](plugins.md#docker)。
 
 ## 方式四：源码安装
 
