@@ -1,0 +1,173 @@
+name: Build YuiChyanBot packages
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  TZ: Asia/Shanghai
+  PORTABLE_PYTHON_VERSION: 3.13.5
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  windows:
+    name: Build Windows portable ZIP
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PORTABLE_PYTHON_VERSION }}
+          architecture: x64
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Export locked requirements
+        run: uv export --locked --no-dev --no-emit-project --no-hashes -o portable-requirements.txt
+
+      - name: Build offline wheels
+        run: python -m pip wheel --wheel-dir portable-build/wheels -r portable-requirements.txt
+
+      - name: Download portable Python
+        shell: pwsh
+        run: nuget install python -Version $env:PORTABLE_PYTHON_VERSION -ExcludeVersion -OutputDirectory portable-build/nuget
+
+      - name: Assemble and archive package
+        shell: pwsh
+        run: |
+          $packageRoot = Join-Path $PWD 'dist/YuiChyanBot'
+          $pythonRoot = Join-Path $packageRoot 'python'
+          $wheelsRoot = Join-Path $packageRoot 'wheels'
+          New-Item -ItemType Directory -Path $pythonRoot, $wheelsRoot -Force | Out-Null
+          Copy-Item -Path 'portable-build/nuget/python/tools/*' -Destination $pythonRoot -Recurse -Force
+          Copy-Item -Path 'portable-build/wheels/*.whl' -Destination $wheelsRoot -Force
+          Copy-Item -LiteralPath 'yuiChyan' -Destination (Join-Path $packageRoot 'yuiChyan') -Recurse -Force
+          Copy-Item -LiteralPath 'runYuiChyan.py', '启动YuiChyan.bat', 'portable-requirements.txt', 'LICENSE', 'README.md' -Destination $packageRoot -Force
+          Rename-Item (Join-Path $packageRoot 'portable-requirements.txt') 'requirements-portable.txt'
+          Set-Content -LiteralPath (Join-Path $packageRoot 'portable-build-id.txt') -Value $env:GITHUB_SHA -Encoding ascii
+          Compress-Archive -Path (Join-Path $packageRoot '*') -DestinationPath 'dist/YuiChyanBot-Portable.zip'
+
+      - name: Upload Windows package
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuiChyanBot-Portable
+          path: dist/YuiChyanBot-Portable.zip
+          if-no-files-found: error
+
+  linux:
+    name: Build Linux x86-64 package
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Export locked requirements
+        run: uv export --locked --no-dev --no-emit-project --no-hashes -o portable-requirements.txt
+
+      - name: Build Linux wheels
+        run: python -m pip wheel --wheel-dir portable-build/wheels -r portable-requirements.txt
+
+      - name: Assemble and archive package
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_root="dist/YuiChyanBot-Linux"
+          mkdir -p "$package_root/wheels"
+          cp -a yuiChyan runYuiChyan.py 启动YuiChyan.sh LICENSE README.md "$package_root/"
+          cp portable-build/wheels/*.whl "$package_root/wheels/"
+          cp portable-requirements.txt "$package_root/requirements-portable.txt"
+          printf '%s\n' "$GITHUB_SHA" > "$package_root/portable-build-id.txt"
+          chmod +x "$package_root/启动YuiChyan.sh"
+          tar -C dist -czf dist/YuiChyanBot-Linux.tar.gz YuiChyanBot-Linux
+
+      - name: Smoke test Linux package
+        shell: bash
+        run: |
+          tar -xzf dist/YuiChyanBot-Linux.tar.gz -C "$RUNNER_TEMP"
+          PYTHON=python "$RUNNER_TEMP/YuiChyanBot-Linux/启动YuiChyan.sh" > "$RUNNER_TEMP/linux-bot.log" 2>&1 &
+          bot_pid=$!
+          trap 'kill "$bot_pid" 2>/dev/null || true' EXIT
+          if ! curl --fail --silent --show-error --retry 60 --retry-delay 2 --retry-all-errors --max-time 5 \
+            --output /dev/null http://127.0.0.1:2333/help; then
+            cat "$RUNNER_TEMP/linux-bot.log"
+            exit 1
+          fi
+
+      - name: Upload Linux package
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuiChyanBot-Linux
+          path: dist/YuiChyanBot-Linux.tar.gz
+          if-no-files-found: error
+
+  image:
+    name: Build GHCR image
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: type=sha,format=long
+
+      - name: Build and load image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test image
+        shell: bash
+        env:
+          IMAGE: ${{ steps.meta.outputs.tags }}
+        run: |
+          container=$(docker run --detach --publish 127.0.0.1:2333:2333 "$IMAGE")
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          if ! curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors --max-time 5 \
+            --output /dev/null http://127.0.0.1:2333/help; then
+            docker logs "$container"
+            exit 1
+          fi
+
+      - name: Save image
+        env:
+          IMAGE: ${{ steps.meta.outputs.tags }}
+        run: docker save --output "$RUNNER_TEMP/YuiChyanBot-Image.tar" "$IMAGE"
+
+      - name: Upload image archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: YuiChyanBot-Image
+          path: ${{ runner.temp }}/YuiChyanBot-Image.tar
+          if-no-files-found: error
+          compression-level: 0

@@ -1,0 +1,12 @@
+.git
+.github
+.venv
+.venv-portable
+dist
+portable-build
+**/__pycache__
+**/*.pyc
+yuiChyan/config/*.json5
+yuiChyan/logs
+yuiChyan/plugins
+yuiChyan/res

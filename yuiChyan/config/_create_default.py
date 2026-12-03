@@ -5,7 +5,7 @@ import json5
 from yuiChyan.resources import current_dir
 
 # 配置根路径
-config_path = os.path.join(current_dir, 'config')
+config_path = os.environ.get('YUICHYAN_CONFIG_DIR') or os.path.join(current_dir, 'config')
 os.makedirs(config_path, exist_ok=True)
 # 配置文件目录
 base_config = os.path.join(config_path, 'base_config.json5')

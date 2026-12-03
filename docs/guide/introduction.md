@@ -1,6 +1,6 @@
 # 项目介绍
 
-YuiChyanBot（优衣酱）是一个主要在 Windows 上使用的 QQ 机器人框架，最初是自用项目，部分设计参考了 [HoshinoBot](https://github.com/Ice9Coffee/HoshinoBot)。
+YuiChyanBot（优衣酱）是一个 QQ 机器人框架，最初是自用项目，部分设计参考了 [HoshinoBot](https://github.com/Ice9Coffee/HoshinoBot)。
 
 ## 能做什么
 
@@ -14,10 +14,10 @@ YuiChyanBot（优衣酱）是一个主要在 Windows 上使用的 QQ 机器人�
 
 ## 使用前准备
 
-- 一台 Windows 电脑。现有启动脚本和绿色包面向 64 位 Windows，建议使用 Windows 10 或更新版本。
+- 一台能运行 Windows 绿色包、Linux 包或 Docker 镜像的电脑。Windows 绿色包面向 64 位 Windows，建议使用 Windows 10 或更新版本。
 - 一个用于机器人的 QQ 账号。
 - LLOneBot 或 NapCat：负责连接 QQ，再把消息交给本项目。请按它们各自的文档安装，并遵守相关平台的使用规则。
-- 从源码安装时需要 uv，Python 版本要求为 3.13 及以上。绿色包已经带有 Python，不用另装。
+- Windows 绿色包和 Docker 镜像自带 Python；Linux 包需要 CPython 3.13。从源码安装时需要 uv，Python 版本要求为 3.13 及以上。
 
 一个程序只连接一个机器人账号。不同连接工具的接口可能有差异，部分功能也依赖外部网站，不能保证一直可用。项目以自用为主，更新和修复时间不固定。
 

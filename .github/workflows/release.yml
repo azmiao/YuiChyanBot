@@ -7,7 +7,7 @@ on:
       - "!v*-*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -15,7 +15,6 @@ concurrency:
 
 env:
   TZ: Asia/Shanghai
-  PORTABLE_PYTHON_VERSION: 3.13.5
 
 jobs:
   metadata:
@@ -23,7 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.validate.outputs.tag }}
-      version: ${{ steps.validate.outputs.version }}
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4
@@ -51,80 +49,16 @@ jobs:
           fi
 
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
 
   build:
-    name: Build portable package
     needs: metadata
-    runs-on: windows-latest
-    steps:
-      - name: Checkout tagged source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.metadata.outputs.tag }}
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-          architecture: 'x64'
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
-
-      - name: Export locked requirements
-        run: uv export --frozen --format requirements-txt --no-dev --no-hashes -o portable-requirements.txt
-
-      - name: Build offline wheels
-        run: python -m pip wheel --wheel-dir portable-build/wheels -r portable-requirements.txt
-
-      - name: Verify wheelhouse
-        shell: pwsh
-        run: |
-          $sourceArchives = Get-ChildItem -LiteralPath 'portable-build/wheels' -File | Where-Object {
-            $_.Name -match '\.(tar\.gz|tar\.bz2|tgz|zip)$'
-          }
-          if ($sourceArchives) {
-            $names = $sourceArchives.Name -join ', '
-            throw "离线依赖目录包含源码包：$names"
-          }
-
-      - name: Download portable Python
-        shell: pwsh
-        run: |
-          nuget install python -Version $env:PORTABLE_PYTHON_VERSION -ExcludeVersion -OutputDirectory portable-build/nuget
-
-      - name: Assemble portable package
-        shell: pwsh
-        run: |
-          $packageRoot = Join-Path $PWD 'dist/YuiChyanBot'
-          $pythonRoot = Join-Path $packageRoot 'python'
-          $wheelsRoot = Join-Path $packageRoot 'wheels'
-          New-Item -ItemType Directory -Path $pythonRoot -Force | Out-Null
-          New-Item -ItemType Directory -Path $wheelsRoot -Force | Out-Null
-          Copy-Item -Path 'portable-build/nuget/python/tools/*' -Destination $pythonRoot -Recurse -Force
-          Copy-Item -Path 'portable-build/wheels/*.whl' -Destination $wheelsRoot -Force
-          Copy-Item -LiteralPath 'yuiChyan' -Destination (Join-Path $packageRoot 'yuiChyan') -Recurse -Force
-          Copy-Item -LiteralPath 'runYuiChyan.py' -Destination $packageRoot -Force
-          Copy-Item -LiteralPath '启动YuiChyan.bat' -Destination $packageRoot -Force
-          Copy-Item -LiteralPath 'portable-requirements.txt' -Destination (Join-Path $packageRoot 'requirements-portable.txt') -Force
-          Copy-Item -LiteralPath 'LICENSE' -Destination $packageRoot -Force
-          Copy-Item -LiteralPath 'README.md' -Destination $packageRoot -Force
-          Set-Content -LiteralPath (Join-Path $packageRoot 'portable-build-id.txt') -Value '${{ github.sha }}' -Encoding ascii
-
-      - name: Upload portable artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: YuiChyanBot-Portable
-          path: dist/YuiChyanBot
-          if-no-files-found: error
-          retention-days: 7
+    uses: ./.github/workflows/package-build.yml
 
   changelog:
     name: Generate changelog
-    needs: metadata
+    needs: [metadata, build]
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout default branch
@@ -178,12 +112,22 @@ jobs:
     name: Publish GitHub Release
     needs: [metadata, build, changelog]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
     steps:
-      - name: Download portable artifact
+      - name: Download Windows and Linux packages
         uses: actions/download-artifact@v4
         with:
-          name: YuiChyanBot-Portable
-          path: assets/portable
+          pattern: YuiChyanBot-{Portable,Linux}
+          path: assets
+          merge-multiple: true
+
+      - name: Download image archive
+        uses: actions/download-artifact@v4
+        with:
+          name: YuiChyanBot-Image
+          path: image
 
       - name: Download release metadata
         uses: actions/download-artifact@v4
@@ -191,17 +135,31 @@ jobs:
           name: release-metadata
           path: assets/metadata
 
-      - name: Package portable ZIP
+      - name: Name release assets
         shell: bash
         env:
           RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
         run: |
           set -euo pipefail
-          test -d assets/portable
-          test -s assets/metadata/release-notes.md
-          zip_path="assets/YuiChyanBot-Portable-${RELEASE_TAG}.zip"
-          (cd assets/portable && zip -r "../YuiChyanBot-Portable-${RELEASE_TAG}.zip" .)
-          test -s "$zip_path"
+          mv assets/YuiChyanBot-Portable.zip "assets/YuiChyanBot-Portable-${RELEASE_TAG}.zip"
+          mv assets/YuiChyanBot-Linux.tar.gz "assets/YuiChyanBot-Linux-${RELEASE_TAG}.tar.gz"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Publish verified image to GHCR
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker load --input image/YuiChyanBot-Image.tar
+          docker tag "$image:sha-$GITHUB_SHA" "$image:$RELEASE_TAG"
+          docker push "$image:$RELEASE_TAG"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
@@ -209,7 +167,9 @@ jobs:
           tag_name: ${{ needs.metadata.outputs.tag }}
           name: ${{ needs.metadata.outputs.tag }}
           body_path: assets/metadata/release-notes.md
-          files: assets/YuiChyanBot-Portable-${{ needs.metadata.outputs.tag }}.zip
+          files: |
+            assets/YuiChyanBot-Portable-${{ needs.metadata.outputs.tag }}.zip
+            assets/YuiChyanBot-Linux-${{ needs.metadata.outputs.tag }}.tar.gz
           draft: false
           prerelease: false
           fail_on_unmatched_files: true

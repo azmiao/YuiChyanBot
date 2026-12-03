@@ -6,13 +6,13 @@
 
 # YuiChyanBot 优衣酱
 
-一个自用的 Windows QQ 机器人框架。自带你问我答、翻译、图片文字识别、群抽奖等功能，也可以按群开关功能、管理群授权和查看网页帮助。
+一个自用的 QQ 机器人框架，支持 Windows、Linux 和 Docker。自带你问我答、翻译、图片文字识别、群抽奖等功能，也可以按群开关功能、管理群授权和查看网页帮助。
 
 项目使用 NoneBot 1.x 和 OneBot V11，部分设计参考了 [HoshinoBot](https://github.com/Ice9Coffee/HoshinoBot)。连接 QQ 需要另外安装 LLOneBot 或 NapCat；一个程序只连接一个机器人账号。
 
 ## 开始使用
 
-第一次使用，先看 [安装说明](docs/guide/installation.md)。可以下载绿色包，也可以从源码安装。源码运行需要 Python 3.13 及以上，由 uv 管理运行环境。
+第一次使用，先看 [安装说明](docs/guide/installation.md)。可以下载 Windows 绿色包或 Linux 包，也可以使用 Docker 镜像或从源码安装。
 
 | 文档 | 内容 |
 |:-----|:-----|
@@ -27,6 +27,13 @@
 
 - [代码结构](docs/develop/architecture.md)：主要文件放在哪里，消息怎样交给功能处理。
 - [插件开发](docs/develop/plugin-development.md)：从一个简单回复开始，介绍命令、权限和定时任务的写法。
+
+## 构建与发布
+
+| 触发 | 结果 |
+|:-----|:-----|
+| 推送分支或手动运行 Build | 在 [Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载 Windows 绿色 ZIP、Linux x86-64 TAR.GZ 和可用 `docker load -i YuiChyanBot-Image.tar` 导入的镜像归档；不推送 GHCR。 |
+| 推送 `vX.Y.Z` 标签 | 标签须与 `pyproject.toml` 版本一致。构建通过后，在 [Releases](https://github.com/azmiao/YuiChyanBot/releases) 发布两个安装包，并推送 `ghcr.io/azmiao/yuichyanbot:vX.Y.Z`。 |
 
 ## 第三方插件
 

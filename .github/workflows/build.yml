@@ -1,72 +1,14 @@
-name: Build YuiChyanBot Portable Zip
-env:
-  TZ: Asia/Shanghai
-  PORTABLE_PYTHON_VERSION: 3.13.5
+name: Build YuiChyanBot packages
 
 on:
+  push:
+    branches:
+      - '**'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    runs-on: windows-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-          architecture: 'x64'
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@v4
-        with:
-          enable-cache: true
-
-      - name: Export locked requirements
-        run: uv export --frozen --format requirements-txt --no-dev --no-hashes -o portable-requirements.txt
-
-      - name: Build offline wheels
-        run: python -m pip wheel --wheel-dir portable-build/wheels -r portable-requirements.txt
-
-      - name: Verify wheelhouse
-        shell: pwsh
-        run: |
-          $sourceArchives = Get-ChildItem -LiteralPath 'portable-build/wheels' -File | Where-Object {
-            $_.Name -match '\.(tar\.gz|tar\.bz2|tgz|zip)$'
-          }
-          if ($sourceArchives) {
-            $names = $sourceArchives.Name -join ', '
-            throw "离线依赖目录包含源码包：$names"
-          }
-
-      - name: Download portable Python
-        shell: pwsh
-        run: |
-          nuget install python -Version $env:PORTABLE_PYTHON_VERSION -ExcludeVersion -OutputDirectory portable-build/nuget
-
-      - name: Assemble portable package
-        shell: pwsh
-        run: |
-          $packageRoot = Join-Path $PWD 'dist/YuiChyanBot'
-          $pythonRoot = Join-Path $packageRoot 'python'
-          $wheelsRoot = Join-Path $packageRoot 'wheels'
-          New-Item -ItemType Directory -Path $pythonRoot -Force | Out-Null
-          New-Item -ItemType Directory -Path $wheelsRoot -Force | Out-Null
-          Copy-Item -Path 'portable-build/nuget/python/tools/*' -Destination $pythonRoot -Recurse -Force
-          Copy-Item -Path 'portable-build/wheels/*.whl' -Destination $wheelsRoot -Force
-          Copy-Item -LiteralPath 'yuiChyan' -Destination (Join-Path $packageRoot 'yuiChyan') -Recurse -Force
-          Copy-Item -LiteralPath 'runYuiChyan.py' -Destination $packageRoot -Force
-          Copy-Item -LiteralPath '启动YuiChyan.bat' -Destination $packageRoot -Force
-          Copy-Item -LiteralPath 'portable-requirements.txt' -Destination (Join-Path $packageRoot 'requirements-portable.txt') -Force
-          Copy-Item -LiteralPath 'LICENSE' -Destination $packageRoot -Force
-          Copy-Item -LiteralPath 'README.md' -Destination $packageRoot -Force
-          Set-Content -LiteralPath (Join-Path $packageRoot 'portable-build-id.txt') -Value '${{ github.sha }}' -Encoding ascii
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: YuiChyanBot-Portable
-          path: dist/YuiChyanBot
-          if-no-files-found: error
+    uses: ./.github/workflows/package-build.yml
