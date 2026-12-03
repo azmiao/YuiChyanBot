@@ -67,6 +67,7 @@ if errorlevel 1 (
     goto end
 )
 
+if "%YUICHYAN_NO_BROWSER%"=="1" goto skip_browser
 echo [3/3] 正在联网安装 Playwright Chromium...
 echo.
 "%VENV_PYTHON%" -m playwright install chromium
@@ -75,6 +76,9 @@ if errorlevel 1 (
     echo [错误] Playwright Chromium 安装失败，请检查网络连接后重试
     goto end
 )
+
+:skip_browser
+if "%YUICHYAN_NO_BROWSER%"=="1" echo [3/3] 无浏览器版，跳过 Playwright Chromium 安装
 
 if exist "%BUILD_ID%" copy /y "%BUILD_ID%" "%VENV_BUILD_ID%" >nul
 

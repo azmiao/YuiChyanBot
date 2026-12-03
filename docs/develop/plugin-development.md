@@ -329,7 +329,7 @@ async def query(bot, ev):
 | @BOT帮助 | 查看本插件帮助 |
 ```
 
-设置 `help_cmd` 后，框架会添加对应的帮助命令，读取创建该 Service 的 Python 文件旁边的 `HELP.md`，生成图片发送。帮助内容会缓存，修改后重启机器人。
+设置 `help_cmd` 后，框架会添加对应的帮助命令。普通版读取创建该 Service 的 Python 文件旁边的 `HELP.md` 生成图片发送；无浏览器版直接发送文字并附带帮助网页链接。帮助内容会缓存，修改后重启机器人。
 
 ## 完整示例插件
 
@@ -342,7 +342,7 @@ from yuiChyan.service import Service
 from yuiChyan.exception import FunctionException, CommandErrorException
 
 # 创建服务
-# help_cmd 设置后，用户发送 "示例帮助" 即可查看 HELP.md 生成的帮助图片
+# help_cmd 设置后，用户发送 "示例帮助" 即可查看 HELP.md；普通版发送图片，无浏览器版发送文字和网页帮助链接
 sv = Service(
     '示例插件',
     help_cmd='示例帮助',

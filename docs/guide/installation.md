@@ -4,17 +4,17 @@
 
 ## 方式一：Windows 绿色包
 
-1. 到 [GitHub Releases](https://github.com/azmiao/YuiChyanBot/releases) 下载 `YuiChyanBot-Portable-vX.Y.Z.zip`。需要未发布版本时，可在 [GitHub Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载 `YuiChyanBot-Portable` 产物，再解压其中的 ZIP（需要登录 GitHub）。
+1. 到 [GitHub Releases](https://github.com/azmiao/YuiChyanBot/releases) 按设备架构下载 `YuiChyanBot-Portable-vX.Y.Z.zip`（Windows x64）或 `YuiChyanBot-Portable-Arm64-vX.Y.Z.zip`（Windows ARM64）。需要未发布版本时，可在 [GitHub Actions](https://github.com/azmiao/YuiChyanBot/actions/workflows/build.yml) 下载对应产物（需要登录 GitHub）。
 2. 解压绿色包后，双击 `启动YuiChyan.bat`。
 3. 等待首次初始化完成，再关闭机器人，按下面的说明修改配置。
 
-绿色包自带 Python 和 Python 依赖，首次启动仍需联网下载 Chromium 浏览器，用于生成帮助图片。后续启动通常不需要重复安装。
+普通版绿色包自带 Python 和 Python 依赖，首次启动仍需联网下载 Chromium 浏览器，用于生成聊天帮助图片。无浏览器版下载 `YuiChyanBot-Portable-NoBrowser`，双击其中的 `启动YuiChyan-无浏览器.bat`；它不会下载或启动浏览器，聊天帮助直接返回文字和网页帮助链接，网页帮助仍可访问。
 
 ## 方式二：Linux 包
 
-1. 下载 `YuiChyanBot-Linux-vX.Y.Z.tar.gz` 并解压。包面向 x86-64 Linux，以 Ubuntu 24.04 为构建环境；需要系统有 CPython 3.13 和 `venv`。如果解释器不叫 `python3.13`，可以用 `PYTHON=/路径/python` 指定。
+1. 按设备架构下载 `YuiChyanBot-Linux-vX.Y.Z.tar.gz`（Linux x64）或 `YuiChyanBot-Linux-Arm64-vX.Y.Z.tar.gz`（Linux ARM64）并解压。包以 Ubuntu 24.04 为构建环境；需要对应架构的 CPython 3.13 和 `venv`。如果解释器不叫 `python3.13`，可以用 `PYTHON=/路径/python` 指定。
 2. 在解压后的目录运行 `./启动YuiChyan.sh`。Python 依赖从包内安装，首次初始化需联网下载 Chromium。
-3. 如果 Chromium 缺少系统库，在 Ubuntu/Debian 上运行 `.venv-portable/bin/python -m playwright install-deps chromium`，再重新启动。
+3. 无浏览器版文件名增加 `-NoBrowser`，分别运行 `./启动YuiChyan-无浏览器.sh`，不需要 Chromium。
 
 需要额外功能时，参见 [Linux 插件安装](plugins.md#linux-安装包)。
 
@@ -40,7 +40,7 @@ Bot 在容器内监听 `0.0.0.0:2333`，宿主机默认只开放 `127.0.0.1:2333
 docker compose up -d --no-build
 ```
 
-镜像不在本机时，Compose 不会替你拉取。官方镜像面向 Linux x86-64，自带生成帮助图片所需的无头 Chromium，不含完整 Chromium 或 OpenCV。
+镜像不在本机时，Compose 不会替你拉取。官方镜像提供 Linux x64 与 ARM64 架构；普通版自带生成帮助图片所需的无头 Chromium，无浏览器版使用 `-no-browser` 后缀且不包含 Chromium。ARM64 镜像标签使用 `-arm64`，无浏览器 ARM64 使用 `-arm64-no-browser`。
 
 ### 与其他容器共用 `normal-net`
 

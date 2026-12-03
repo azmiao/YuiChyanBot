@@ -194,9 +194,12 @@ def create_instance() -> YuiChyan:
     yui_bot.server_app.static_folder = os.path.join(help_res_dir, 'static')
     yui_bot.server_app.jinja_env.loader = FileSystemLoader(os.path.join(help_res_dir, 'template'))
     yui_bot.server_app.secret_key = os.urandom(24)
-    # App 启动前载入计时器和浏览器
+    # App 启动前载入计时器；无浏览器版不启动 Playwright。
     yui_bot.server_app.before_serving(_start_scheduler)
-    yui_bot.server_app.before_serving(_start_browser)
+    if not config.NO_BROWSER:
+        yui_bot.server_app.before_serving(_start_browser)
+    else:
+        config_logger.info('> YuiChyanBot 无浏览器版：跳过 Playwright 浏览器启动')
     # App 关闭时释放资源
     yui_bot.server_app.after_serving(_close_resources)
 

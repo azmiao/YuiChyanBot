@@ -25,8 +25,12 @@ if [[ ! -x "${VENV_DIR}/bin/python" || ! -f "${VENV_BUILD_ID_FILE}" || "$(<"${BU
     "${PYTHON}" -m venv "${VENV_DIR}"
     echo "[2/3] 正在离线安装 Python 依赖..."
     "${VENV_DIR}/bin/python" -m pip install --no-index --only-binary=:all: --find-links="${WHEELS_DIR}" -r "${REQUIREMENTS_FILE}"
-    echo "[3/3] 正在联网安装 Playwright Chromium..."
-    "${VENV_DIR}/bin/python" -m playwright install chromium
+    if [[ "${YUICHYAN_NO_BROWSER:-0}" != "1" ]]; then
+        echo "[3/3] 正在联网安装 Playwright Chromium..."
+        "${VENV_DIR}/bin/python" -m playwright install chromium
+    else
+        echo "[3/3] 无浏览器版，跳过 Playwright Chromium 安装"
+    fi
     cp "${BUILD_ID_FILE}" "${VENV_BUILD_ID_FILE}"
 fi
 

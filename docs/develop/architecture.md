@@ -68,7 +68,7 @@ NoneBot 收到消息
 | `use_exclude` | `True` 表示默认开启，仅关闭指定群；`False` 表示默认关闭，仅开启指定群 |
 | `visible` | 是否出现在服务列表中 |
 | `need_auth` | 普通消息功能是否要求群授权 |
-| `help_cmd` | 查看本服务帮助图片的命令 |
+| `help_cmd` | 查看本服务帮助；普通版发送图片，无浏览器版发送文字和网页链接 |
 | `help_at` | 帮助命令是否需要 @机器人 |
 
 各群的开关状态会写入 `service.db`，重启后保留。`ServiceFunc` 则记录处理函数、所属服务和是否需要 @机器人，供消息匹配时使用。
@@ -110,7 +110,7 @@ NoneBot 收到消息
 
 这些 `.db` 路径是数据库目录，备份时应先关闭机器人，再复制整个 `res/`，不要只挑其中某个文件。
 
-Playwright 启动一个后台 Chromium 浏览器，用于生成帮助图片。`start_browser()`、`get_browser()` 和 `close_browser()` 分别负责启动、获取和关闭，插件一般直接使用现有的图片生成工具即可。
+普通版启动时会开启 Playwright 后台 Chromium，用于生成聊天帮助图片；无浏览器版通过 `YUICHYAN_NO_BROWSER=1` 跳过浏览器启动，聊天帮助改为文字和网页链接，帮助网页仍由 Quart 提供。
 
 ## 常用工具
 

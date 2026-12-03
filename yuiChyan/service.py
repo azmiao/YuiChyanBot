@@ -17,7 +17,7 @@ from yuiChyan.log import new_logger
 from yuiChyan.permission import ADMIN, check_permission, Permission
 from yuiChyan.resources import auth_db_ as auth_db, service_db_ as service_db
 from yuiChyan.util import normalize_str
-from yuiChyan.util.chart_generator import generate_image_from_markdown, convert_image_to_base64
+from yuiChyan.config import HOST, PORT, PUBLIC_DOMAIN, PUBLIC_PROTOCOL
 
 # 全局服务配置缓存
 _loaded_services: Dict[str, 'Service'] = {}
@@ -131,14 +131,29 @@ class Service:
         if not os.path.exists(help_path):
             raise InterFunctionException('帮助文件 [HELP.md] 不存在，将忽略')
 
-        if not self.help_bytes:
-            with open(help_path, 'r', encoding='utf-8') as md_file:
-                md_content = md_file.read()
-            # 生成帮助图片
-            self.help_bytes = await generate_image_from_markdown(md_content)
+        with open(help_path, 'r', encoding='utf-8') as md_file:
+            md_content = md_file.read()
 
-        # 转base64发送
-        image_base64 = await convert_image_to_base64(self.help_bytes)
+        if yuiChyan.config.NO_BROWSER:
+            address = (
+                f'{PUBLIC_PROTOCOL}://{PUBLIC_DOMAIN}'
+                if PUBLIC_DOMAIN
+                else f'{PUBLIC_PROTOCOL}://{HOST}:{PORT}'
+            )
+            return f'{md_content}\n\n网页帮助：{address}/help'
+
+        if not self.help_bytes:
+            from yuiChyan.util.chart_generator import (
+                convert_image_to_base64,
+                generate_image_from_markdown,
+            )
+
+            self.help_bytes = await generate_image_from_markdown(md_content)
+            image_base64 = await convert_image_to_base64(self.help_bytes)
+        else:
+            from yuiChyan.util.chart_generator import convert_image_to_base64
+
+            image_base64 = await convert_image_to_base64(self.help_bytes)
         return f'[CQ:image,file=base64://{image_base64}]'
 
     # 对某个群开启服务

@@ -20,6 +20,9 @@ PROXY: Optional[str] = _data.get('PROXY', None)
 MANAGER_PASSWORD: str = _data.get('MANAGER_PASSWORD', '12345')
 TRUSTED_PROXY_IPS: List[str] = _data.get('TRUSTED_PROXY_IPS', [])
 
+# 无浏览器版通过环境变量启用，不影响网页帮助服务。
+NO_BROWSER: bool = os.environ.get('YUICHYAN_NO_BROWSER', '').lower() in {'1', 'true', 'yes'}
+
 # 授权管理配置
 with open(auth_config, 'r', encoding='utf-8') as _config:
     _data = json5.load(_config)
