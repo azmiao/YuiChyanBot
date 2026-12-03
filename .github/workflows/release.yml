@@ -119,15 +119,33 @@ jobs:
       - name: Download Windows and Linux packages
         uses: actions/download-artifact@v4
         with:
-          pattern: YuiChyanBot-{Portable,Linux}
+          pattern: YuiChyanBot-{Portable,Portable-Arm64,Portable-NoBrowser,Portable-NoBrowser-Arm64,Linux,Linux-Arm64,Linux-NoBrowser,Linux-NoBrowser-Arm64}
           path: assets
           merge-multiple: true
 
-      - name: Download image archive
+      - name: Download x64 browser image archive
         uses: actions/download-artifact@v4
         with:
           name: YuiChyanBot-Image
-          path: image
+          path: image/x64
+
+      - name: Download arm64 browser image archive
+        uses: actions/download-artifact@v4
+        with:
+          name: YuiChyanBot-Image-Arm64
+          path: image/arm64
+
+      - name: Download x64 no-browser image archive
+        uses: actions/download-artifact@v4
+        with:
+          name: YuiChyanBot-Image-NoBrowser
+          path: image/x64-no-browser
+
+      - name: Download arm64 no-browser image archive
+        uses: actions/download-artifact@v4
+        with:
+          name: YuiChyanBot-Image-Arm64-NoBrowser
+          path: image/arm64-no-browser
 
       - name: Download release metadata
         uses: actions/download-artifact@v4
@@ -142,7 +160,13 @@ jobs:
         run: |
           set -euo pipefail
           mv assets/YuiChyanBot-Portable.zip "assets/YuiChyanBot-Portable-${RELEASE_TAG}.zip"
+          mv assets/YuiChyanBot-Portable-Arm64.zip "assets/YuiChyanBot-Portable-Arm64-${RELEASE_TAG}.zip"
+          mv assets/YuiChyanBot-Portable-NoBrowser.zip "assets/YuiChyanBot-Portable-NoBrowser-${RELEASE_TAG}.zip"
+          mv assets/YuiChyanBot-Portable-NoBrowser-Arm64.zip "assets/YuiChyanBot-Portable-NoBrowser-Arm64-${RELEASE_TAG}.zip"
           mv assets/YuiChyanBot-Linux.tar.gz "assets/YuiChyanBot-Linux-${RELEASE_TAG}.tar.gz"
+          mv assets/YuiChyanBot-Linux-Arm64.tar.gz "assets/YuiChyanBot-Linux-Arm64-${RELEASE_TAG}.tar.gz"
+          mv assets/YuiChyanBot-Linux-NoBrowser.tar.gz "assets/YuiChyanBot-Linux-NoBrowser-${RELEASE_TAG}.tar.gz"
+          mv assets/YuiChyanBot-Linux-NoBrowser-Arm64.tar.gz "assets/YuiChyanBot-Linux-NoBrowser-Arm64-${RELEASE_TAG}.tar.gz"
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -157,9 +181,18 @@ jobs:
           RELEASE_TAG: ${{ needs.metadata.outputs.tag }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker load --input image/YuiChyanBot-Image.tar.gz
+          docker load --input image/x64/YuiChyanBot-Image.tar.gz
           docker tag "$image:sha-$GITHUB_SHA" "$image:$RELEASE_TAG"
           docker push "$image:$RELEASE_TAG"
+          docker load --input image/arm64/YuiChyanBot-Image-Arm64.tar.gz
+          docker tag "$image:sha-$GITHUB_SHA-arm64" "$image:$RELEASE_TAG-arm64"
+          docker push "$image:$RELEASE_TAG-arm64"
+          docker load --input image/x64-no-browser/YuiChyanBot-Image-NoBrowser.tar.gz
+          docker tag "$image:sha-$GITHUB_SHA-no-browser" "$image:$RELEASE_TAG-no-browser"
+          docker push "$image:$RELEASE_TAG-no-browser"
+          docker load --input image/arm64-no-browser/YuiChyanBot-Image-Arm64-NoBrowser.tar.gz
+          docker tag "$image:sha-$GITHUB_SHA-arm64-no-browser" "$image:$RELEASE_TAG-arm64-no-browser"
+          docker push "$image:$RELEASE_TAG-arm64-no-browser"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
@@ -169,7 +202,13 @@ jobs:
           body_path: assets/metadata/release-notes.md
           files: |
             assets/YuiChyanBot-Portable-${{ needs.metadata.outputs.tag }}.zip
+            assets/YuiChyanBot-Portable-Arm64-${{ needs.metadata.outputs.tag }}.zip
+            assets/YuiChyanBot-Portable-NoBrowser-${{ needs.metadata.outputs.tag }}.zip
+            assets/YuiChyanBot-Portable-NoBrowser-Arm64-${{ needs.metadata.outputs.tag }}.zip
             assets/YuiChyanBot-Linux-${{ needs.metadata.outputs.tag }}.tar.gz
+            assets/YuiChyanBot-Linux-Arm64-${{ needs.metadata.outputs.tag }}.tar.gz
+            assets/YuiChyanBot-Linux-NoBrowser-${{ needs.metadata.outputs.tag }}.tar.gz
+            assets/YuiChyanBot-Linux-NoBrowser-Arm64-${{ needs.metadata.outputs.tag }}.tar.gz
           draft: false
           prerelease: false
           fail_on_unmatched_files: true
