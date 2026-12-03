@@ -146,19 +146,29 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Smoke test image
+      - name: Smoke test Compose deployment
         shell: bash
         env:
-          IMAGE: ${{ steps.meta.outputs.tags }}
+          YUICHYAN_IMAGE: ${{ steps.meta.outputs.tags }}
         run: |
-          container=$(docker run --detach --publish 127.0.0.1:2333:2333 "$IMAGE")
-          trap 'docker rm -f "$container" >/dev/null' EXIT
+          plugin_dir=data/plugins/compose_smoke
+          mkdir -p data/config "$plugin_dir"
+          printf '%s\n' '{"compose_smoke":"Compose Plugin Smoke"}' > data/config/extra_plugins.json5
+          printf '%s\n' 'from yuiChyan.service import Service' 'Service("compose smoke")' > "$plugin_dir/__init__.py"
+          printf '%s\n' '# Compose mounted plugin' > "$plugin_dir/HELP.md"
+
+          trap 'docker compose down' EXIT
+          docker compose up -d --no-build
+          help_page="$RUNNER_TEMP/yuichyan-help.html"
           if ! curl --fail --silent --show-error --retry 30 --retry-delay 1 --retry-all-errors --max-time 5 \
-            --output /dev/null http://127.0.0.1:2333/help; then
-            docker logs "$container"
+            --output "$help_page" http://127.0.0.1:2333/help \
+            || ! grep -Fq 'Compose mounted plugin' "$help_page"; then
+            docker compose logs --no-color yuichyanbot
             exit 1
           fi
-          docker exec "$container" /app/.venv/bin/python -m playwright screenshot --browser chromium \
+          test -s data/config/base_config.json5
+          test -d data/res/db
+          docker compose exec -T yuichyanbot /app/.venv/bin/python -m playwright screenshot --browser chromium \
             http://127.0.0.1:2333/help /tmp/yuichyan-help.png
 
       - name: Save image
